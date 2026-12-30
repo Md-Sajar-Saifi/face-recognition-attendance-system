@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Sheet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #6a8cee;
+        }
+
+        .filter-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 8px;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background-color: #6a8cee;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #5778d6;
+        }
+
+        .sheet-header {
+            text-align: center;
+            background: #6a8cee;
+            color: white;
+            padding: 10px;
+            border-radius: 6px 6px 0 0;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            display: none;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .data-table th {
+            background-color: #f5f7fa;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            text-decoration: none;
+            color: #6a8cee;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="dashboard.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+
+        <div class="header">
+            <h1>Daily Attendance Sheet</h1>
+            <p>Select Course and Section to view present students.</p>
+        </div>
+
+        <div class="filter-box">
+            <div class="form-group">
+                <label>Select Course</label>
+                <select id="attCourse">
+                    <option>Computer Science (CSE)</option>
+                    <option>AI & Machine Learning (AIML)</option>
+                    <option>Information Technology (IT)</option>
+                    <option>Data Science</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Enter Section (Division)</label>
+                <input type="text" id="attDiv" placeholder="e.g. A, B, C">
+            </div>
+            <button class="btn" id="generateBtn"><i class="fas fa-file-alt"></i> Generate Sheet</button>
+        </div>
+
+        <!-- Displays Selected Course, Section, and Date -->
+        <div class="sheet-header" id="sheetHeader">
+            <h2>Course: <span id="lblCourse">---</span> | Section: <span id="lblDiv">---</span></h2>
+            <p>Today's Date: <span id="lblDate">---</span></p>
+        </div>
+
+        <table class="data-table" id="attTable">
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Section</th>
+                    <th>Time In</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Attendance rows populated dynamically via API -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', async function() {
+            const course = document.getElementById('attCourse').value;
+            const division = document.getElementById('attDiv').value.trim();
+
+            if (!division) {
+                alert('Please enter a Section/Division!');
+                return;
+            }
+
+            // Update sheet header details
+            document.getElementById('lblCourse').innerText = course;
+            document.getElementById('lblDiv').innerText = division;
+            document.getElementById('lblDate').innerText = new Date().toLocaleDateString();
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/get_attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ course, division })
+                });
+
+                const data = await response.json();
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = ''; // Clear previous rows
+
+                if (data.length === 0) {
+                    tableBody.innerHTML =
+                        '<tr><td colspan="4" style="text-align:center;">No attendance found for today in this section!</td></tr>';
+                } else {
+                    data.forEach(student => {
+                        const row = `<tr>
+                                        <td>${student.roll_no}</td>
+                                        <td><strong>${student.name}</strong></td>
+                                        <td>${student.division}</td>
+                                        <td style="color: green; font-weight: bold;">${student.time}</td>
+                                     </tr>`;
+                        tableBody.innerHTML += row;
+                    });
+                }
+
+                // Display the attendance table and header
+                document.getElementById('sheetHeader').style.display = 'block';
+                document.getElementById('attTable').style.display = 'table';
+            } catch (error) {
+                alert('Error connecting to the server. Please ensure app.py is running.');
+            }
+        });
+    </script>
+</body>
+</html>

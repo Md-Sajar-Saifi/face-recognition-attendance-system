@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #6a8cee;
+        }
+
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 25px;
+        }
+
+        .dashboard-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 25px rgba(106, 140, 238, 0.2);
+            background-color: #6a8cee;
+            color: white;
+        }
+
+        .dashboard-card i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #6a8cee;
+            transition: 0.3s;
+        }
+
+        .dashboard-card:hover i {
+            color: white;
+        }
+
+        .dashboard-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 900px) {
+            .dashboard-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>System Dashboard</h1>
+        <p>Welcome back! Select a module to continue.</p>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- 1. Student Details -->
+        <a href="student_details.html" class="dashboard-card">
+            <i class="fas fa-id-card"></i>
+            <h3>Student Details</h3>
+        </a>
+
+        <!-- 2. Face Recognition -->
+        <a href="#" class="dashboard-card" id="faceRecogBtn">
+            <i class="fas fa-camera"></i>
+            <h3>Face Recognition</h3>
+        </a>
+
+        <!-- 3. Attendance -->
+        <a href="attendance.html" class="dashboard-card">
+            <i class="fas fa-clipboard-user"></i>
+            <h3>Attendance</h3>
+        </a>
+
+        <!-- 4. Help Desk -->
+        <a href="#" class="dashboard-card">
+            <i class="fas fa-headset"></i>
+            <h3>Help Desk</h3>
+        </a>
+
+        <!-- 5. Train Data -->
+        <a href="#" class="dashboard-card" id="trainDataBtn">
+            <i class="fas fa-database"></i>
+            <h3>Train Data</h3>
+        </a>
+
+        <!-- 6. Photo -->
+        <a href="#" class="dashboard-card">
+            <i class="fas fa-images"></i>
+            <h3>Photo</h3>
+        </a>
+
+        <!-- 7. Developer -->
+        <a href="#" class="dashboard-card">
+            <i class="fas fa-code"></i>
+            <h3>Developer</h3>
+        </a>
+
+        <!-- 8. Exit -->
+        <a href="index.html" class="dashboard-card">
+            <i class="fas fa-sign-out-alt"></i>
+            <h3>Exit</h3>
+        </a>
+    </div>
+
+    <script>
+        // 1. Trigger model training
+        document.getElementById('trainDataBtn').addEventListener('click', async function(e) {
+            e.preventDefault();
+            alert('Training started! This may take a few seconds. Please wait...');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/train_data');
+                const result = await response.json();
+                alert(result.message);
+            } catch (error) {
+                alert('Error training data! Please make sure the backend server (app.py) is running.');
+            }
+        });
+
+        // 2. Start face recognition for attendance
+        document.getElementById('faceRecogBtn').addEventListener('click', async function(e) {
+            e.preventDefault();
+            alert('Starting camera... Please look directly at the camera.');
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/recognize_face');
+                const result = await response.json();
+                // Displays attendance confirmation or error message
+                alert(result.message);
+            } catch (error) {
+                alert('Error starting face recognition! Please make sure the backend server (app.py) is running.');
+            }
+        });
+    </script>
+</body>
+</html>

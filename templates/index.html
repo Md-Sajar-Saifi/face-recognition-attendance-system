@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Started Page</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e4ebf5;
+        }
+
+        .container {
+            display: flex;
+            width: 850px;
+            height: 500px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .left-panel {
+            width: 45%;
+            background-color: #6a8cee;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border-radius: 20px 150px 150px 20px;
+            padding: 40px;
+        }
+
+        .left-panel h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .left-panel p {
+            font-size: 14px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .btn-register {
+            text-decoration: none;
+            color: white;
+            border: 2px solid white;
+            padding: 10px 40px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: 0.3s ease;
+        }
+
+        .btn-register:hover {
+            background-color: white;
+            color: #6a8cee;
+        }
+
+        .right-panel {
+            width: 55%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 60px;
+        }
+
+        .right-panel h2 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+
+        form {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 45px 15px 20px;
+            background-color: #f0f2f5;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #333;
+            outline: none;
+        }
+
+        .input-group i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .forgot-password {
+            text-decoration: none;
+            color: #555;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .forgot-password:hover {
+            color: #6a8cee;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background-color: #6a8cee;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .btn-login:hover {
+            background-color: #5778d6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <h2>Hello, Welcome!</h2>
+            <p>Don't have an account?</p>
+            <a href="register.html" class="btn-register">Register</a>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <h2>Get started</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <input type="text" id="loginUsername" placeholder="Username" required>
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+
+                <a href="#" class="forgot-password">Forgot password?</a>
+
+                <button type="submit" class="btn-login">Get started</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Login Form Script -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+                alert(result.message);
+
+                if (response.ok) {
+                    window.location.href = 'dashboard.html';
+                }
+            } catch (error) {
+                alert('Error connecting to the server. Please make sure app.py is running.');
+            }
+        });
+    </script>
+</body>
+</html>

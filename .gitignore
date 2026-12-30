@@ -1,0 +1,24 @@
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Local SQLite database & sensitive user/student data
+users.db
+*.db
+*.sqlite3
+
+# Private face datasets & generated ML model artifacts
+dataset/
+trainer.yml
+labels.json
+haarcascade_frontalface_default.xml
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
